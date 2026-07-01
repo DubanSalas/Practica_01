@@ -1,25 +1,33 @@
-# kubectl apply -f duban-salas-deployment.yml
+# =========================================================
+# DEPLOYMENT - Define cómo desplegar tu aplicación
+# Le dice a Kubernetes qué imagen usar, cuántas copias
+# (pods/réplicas) correr y en qué puerto escucha la app
+# Si un pod cae, Kubernetes lo reinicia automáticamente
+# =========================================================
+# Comando para aplicar: kubectl apply -f duban-salas-deployment.yml
+# Comando para verificar: kubectl get deployments -n duban-salas-namespace
+# Comando para ver pods: kubectl get pods -n duban-salas-namespace
 apiVersion: apps/v1
-kind: Deployment
+kind: Deployment                          # Tipo de recurso: Deployment
 metadata:
-  name: duban-salas-deployment
-  namespace: duban-salas-namespace
+  name: duban-salas-deployment            # Nombre del deployment
+  namespace: duban-salas-namespace        # Namespace donde vive
 spec:
-  replicas: 3
+  replicas: 3                             # Número de pods (copias) a correr
   selector:
     matchLabels:
-      app: duban-salas-app
+      app: duban-salas-app                # Etiqueta para conectar con el Service
   template:
     metadata:
       labels:
-        app: duban-salas-app
+        app: duban-salas-app              # Etiqueta que debe coincidir con el Service
     spec:
       containers:
-      - name: duban-salas-container
-        image: salasnapandubanalexander/ht-232-35-duban-salas:latest
-        imagePullPolicy: Always
+      - name: duban-salas-container       # Nombre del contenedor
+        image: salasnapandubanalexander/ht-232-35-duban-salas:latest  # Imagen de Docker Hub
+        imagePullPolicy: Always           # Siempre descarga la imagen más reciente
         ports:
-        - containerPort: 8090
+        - containerPort: 8090             # Puerto donde la app escucha dentro del pod
         env:
-        - name: PORT
+        - name: PORT                      # Variable de entorno para el puerto flexible
           value: "8090"

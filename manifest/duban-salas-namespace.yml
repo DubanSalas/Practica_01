@@ -1,5 +1,12 @@
-# kubectl apply -f duban-salas-namespace.yml
+# =========================================================
+# NAMESPACE - Espacio de trabajo aislado en Kubernetes
+# Es como una carpeta donde viven todos tus recursos
+# (deployment, service, pods, secrets, etc.)
+# Sin namespace, tus recursos se mezclan con los de otros
+# =========================================================
+# Comando para aplicar: kubectl apply -f duban-salas-namespace.yml
+# Comando para verificar: kubectl get namespace
 apiVersion: v1
-kind: Namespace
+kind: Namespace        # Tipo de recurso: Namespace
 metadata:
-  name: duban-salas-namespace
+  name: duban-salas-namespace  # Nombre del espacio de trabajo

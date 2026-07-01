@@ -1,15 +1,24 @@
-# kubectl apply -f duban-salas-service.yml
-# Acceder: http://localhost:<nodePort>/v1/api/student
+# =========================================================
+# SERVICE - Puerta de entrada para acceder a los pods
+# Sin Service, nadie puede llegar a tu app desde afuera
+# Conecta el tráfico externo hacia los pods del Deployment
+# Tipo NodePort: expone la app en un puerto del nodo (PC)
+# =========================================================
+# Comando para aplicar: kubectl apply -f duban-salas-service.yml
+# Comando para verificar: kubectl get services -n duban-salas-namespace
+# Acceder via NodePort: http://localhost:30093/v1/api/student
+# Acceder via port-forward: kubectl port-forward svc/duban-salas-service 8094:80 -n duban-salas-namespace
+#                           http://localhost:8094/v1/api/student
 apiVersion: v1
-kind: Service
+kind: Service                             # Tipo de recurso: Service
 metadata:
-  name: duban-salas-service
-  namespace: duban-salas-namespace
+  name: duban-salas-service               # Nombre del service
+  namespace: duban-salas-namespace        # Namespace donde vive
 spec:
-  type: NodePort
+  type: NodePort                          # Tipo: expone en un puerto del nodo
   ports:
-  - port: 80
-    targetPort: 8090
-    nodePort: 30093   # http://localhost:30093/v1/api/student
+  - port: 80                             # Puerto del Service (interno en Kubernetes)
+    targetPort: 8090                     # Puerto del contenedor (donde escucha la app)
+    nodePort: 30093                      # Puerto externo del nodo (30000-32767)
   selector:
-    app: duban-salas-app
+    app: duban-salas-app                 # Conecta con los pods del Deployment (misma etiqueta)
