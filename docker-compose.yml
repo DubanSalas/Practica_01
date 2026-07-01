@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+
+  # Servicio 1: Aplicación Spring Boot - puerto 8091
+  app:
+    build: .
+    container_name: ht-232-35-duban-salas-app
+    ports:
+      - "8091:8090"
+    environment:
+      - PORT=8090
+    depends_on:
+      - mysql
+    networks:
+      - duban-salas-network
+
+  # Servicio 2: MySQL - puerto 3306
+  mysql:
+    image: mysql:8.0
+    container_name: ht-232-35-duban-salas-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: studentdb
+      MYSQL_USER: duban
+      MYSQL_PASSWORD: duban123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - duban-salas-network
+
+  # Servicio 3: Nginx - puerto 8092
+  nginx:
+    image: nginx:alpine
+    container_name: ht-232-35-duban-salas-nginx
+    ports:
+      - "8092:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - duban-salas-network
+
+networks:
+  duban-salas-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

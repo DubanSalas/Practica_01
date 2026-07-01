@@ -1,0 +1,25 @@
+# kubectl apply -f duban-salas-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: duban-salas-deployment
+  namespace: duban-salas-namespace
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: duban-salas-app
+  template:
+    metadata:
+      labels:
+        app: duban-salas-app
+    spec:
+      containers:
+      - name: duban-salas-container
+        image: salasnapandubanalexander/ht-232-35-duban-salas:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8090
+        env:
+        - name: PORT
+          value: "8090"
