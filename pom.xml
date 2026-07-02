@@ -14,9 +14,6 @@
     <groupId>pe.edu.vallegrande</groupId>
     <artifactId>ht-232-35-duban-salas</artifactId>
     <version>1.0.0</version>
-    <name>ht-232-35-duban-salas</name>
-    <description>Microservicio base - Student API</description>
-
     <properties>
         <java.version>17</java.version>
     </properties>
