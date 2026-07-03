@@ -17,42 +17,47 @@ public class StudentRest {
 
     private final StudentService service;
 
-    // GET - Listar todos
     @GetMapping
     public ResponseEntity<List<Student>> getAll() {
-        log.info("[Invocar] GET /v1/api/student");
-        return ResponseEntity.ok(service.findAll());
+        List<Student> students = service.findAll();
+        students.forEach(s -> log.info("[Invocar] DNI: {}, Nombre: {} {}, Promoción: {}, Fecha: {}",
+                s.getDni(), s.getFirstName(), s.getLastName(), s.getPromotion(), s.getDate()));
+        return ResponseEntity.ok(students);
     }
 
-    // GET - Buscar por ID
     @GetMapping("/{id}")
     public ResponseEntity<Student> getById(@PathVariable Long id) {
-        log.info("[Invocar] GET /v1/api/student/{}", id);
         return service.findById(id)
-                .map(ResponseEntity::ok)
+                .map(s -> {
+                    log.info("[Invocar] DNI: {}, Nombre: {} {}, Promoción: {}, Fecha: {}",
+                            s.getDni(), s.getFirstName(), s.getLastName(), s.getPromotion(), s.getDate());
+                    return ResponseEntity.ok(s);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // POST - Crear
     @PostMapping
     public ResponseEntity<Student> create(@RequestBody Student student) {
-        log.info("[Registrar] POST /v1/api/student - DNI: {}", student.getDni());
-        return ResponseEntity.status(201).body(service.save(student));
+        Student saved = service.save(student);
+        log.info("[Registrar] DNI: {}, Nombre: {} {}, Promoción: {}, Fecha: {}",
+                saved.getDni(), saved.getFirstName(), saved.getLastName(), saved.getPromotion(), saved.getDate());
+        return ResponseEntity.status(201).body(saved);
     }
 
-    // PUT - Actualizar
     @PutMapping("/{id}")
     public ResponseEntity<Student> update(@PathVariable Long id, @RequestBody Student student) {
-        log.info("[Actualizar] PUT /v1/api/student/{}", id);
         return service.update(id, student)
-                .map(ResponseEntity::ok)
+                .map(s -> {
+                    log.info("[Actualizar] DNI: {}, Nombre: {} {}, Promoción: {}, Fecha: {}",
+                            s.getDni(), s.getFirstName(), s.getLastName(), s.getPromotion(), s.getDate());
+                    return ResponseEntity.ok(s);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // DELETE - Eliminar
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        log.info("[Eliminar] DELETE /v1/api/student/{}", id);
+        log.info("[Eliminar] ID: {}", id);
         return service.delete(id)
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();

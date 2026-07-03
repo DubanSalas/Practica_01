@@ -19,28 +19,22 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<Student> findAll() {
-        log.info("[Invocar] Listando todos los estudiantes");
         return repository.findAll();
     }
 
     @Override
     public Optional<Student> findById(Long id) {
-        log.info("[Invocar] Buscando estudiante con id: {}", id);
         return repository.findById(id);
     }
 
     @Override
     public Student save(Student student) {
-        log.info("[Registrar] Guardando estudiante: {} {}, DNI: {}",
-                student.getFirstName(), student.getLastName(), student.getDni());
         return repository.save(student);
     }
 
     @Override
     public Optional<Student> update(Long id, Student studentDetails) {
         return repository.findById(id).map(existing -> {
-            log.info("[Actualizar] Actualizando estudiante id: {}, nombre: {} {}",
-                    id, studentDetails.getFirstName(), studentDetails.getLastName());
             existing.setDni(studentDetails.getDni());
             existing.setFirstName(studentDetails.getFirstName());
             existing.setLastName(studentDetails.getLastName());
@@ -52,8 +46,6 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public boolean delete(Long id) {
         return repository.findById(id).map(student -> {
-            log.info("[Eliminar] Eliminando estudiante id: {}, nombre: {} {}",
-                    id, student.getFirstName(), student.getLastName());
             repository.delete(student);
             return true;
         }).orElse(false);
