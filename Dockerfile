@@ -1,4 +1,6 @@
-# Stage 1: Build
+# =========================================================
+# Stage 1: Build - Compila el proyecto con Maven
+# =========================================================
 FROM maven:3.9.0-eclipse-temurin-17-alpine AS builder
 WORKDIR /app
 COPY pom.xml .
@@ -6,27 +8,22 @@ RUN mvn dependency:go-offline -q
 COPY src ./src
 RUN mvn clean package -DskipTests -q
 
-# Stage 2: Extract layers for smaller image
-FROM eclipse-temurin:17-jre-alpine AS extractor
-WORKDIR /app
-COPY --from=builder /app/target/*.jar app.jar
-RUN java -Djarmode=layertools -jar app.jar extract
-
-# Stage 3: Final image with scratch (sin root, imagen minima)
+# =========================================================
+# Stage 2: Final - Imagen liviana sin root
+# =========================================================
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-# Crear usuario no-root
+# Crear usuario no-root (no usar root por seguridad)
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-COPY --from=extractor /app/dependencies/ ./
-COPY --from=extractor /app/spring-boot-loader/ ./
-COPY --from=extractor /app/snapshot-dependencies/ ./
-COPY --from=extractor /app/application/ ./
+# Copiar el jar compilado del stage anterior
+COPY --from=builder /app/target/*.jar app.jar
 
 # Usar usuario no-root
 USER appuser
 
+# Puerto flexible via variable de entorno
 EXPOSE ${PORT:-8090}
 
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

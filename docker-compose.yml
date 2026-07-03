@@ -1,8 +1,22 @@
+# =========================================================
+# DOCKER COMPOSE - Orquesta 3 servicios juntos
+# Levanta toda la aplicación con un solo comando:
+# docker compose up -d
+# Verificar contenedores: docker compose ps
+# Detener todo: docker compose down
+# =========================================================
 version: '3.8'
 
 services:
 
-  # Servicio 1: Aplicación Spring Boot - puerto 8091
+  # -------------------------------------------------------
+  # SERVICIO 1: Aplicación Spring Boot
+  # - build: . → construye la imagen desde el Dockerfile
+  # - puerto 8091 en tu PC → 8090 dentro del contenedor
+  # - PORT=8090 → variable de entorno para puerto flexible
+  # - depends_on: mysql → espera que mysql inicie primero
+  # Acceder: http://localhost:8091/v1/api/student
+  # -------------------------------------------------------
   app:
     build: .
     container_name: ht-232-35-duban-salas-app
@@ -15,7 +29,13 @@ services:
     networks:
       - duban-salas-network
 
-  # Servicio 2: MySQL - puerto 3306
+  # -------------------------------------------------------
+  # SERVICIO 2: Base de datos MySQL
+  # - imagen oficial mysql:8.0
+  # - puerto 3306 (puerto estándar de MySQL)
+  # - variables de entorno para usuario y contraseña
+  # - volumen para persistir los datos
+  # -------------------------------------------------------
   mysql:
     image: mysql:8.0
     container_name: ht-232-35-duban-salas-mysql
@@ -31,7 +51,14 @@ services:
     networks:
       - duban-salas-network
 
-  # Servicio 3: Nginx - puerto 8092
+  # -------------------------------------------------------
+  # SERVICIO 3: Nginx (proxy inverso)
+  # - imagen oficial nginx:alpine
+  # - puerto 8092 en tu PC → 80 dentro del contenedor
+  # - nginx.conf → redirige el tráfico hacia la app
+  # - depends_on: app → espera que la app inicie primero
+  # Acceder: http://localhost:8092/v1/api/student
+  # -------------------------------------------------------
   nginx:
     image: nginx:alpine
     container_name: ht-232-35-duban-salas-nginx
@@ -44,9 +71,16 @@ services:
     networks:
       - duban-salas-network
 
+# =========================================================
+# RED - Permite que los 3 servicios se comuniquen entre si
+# =========================================================
 networks:
   duban-salas-network:
     driver: bridge
 
+# =========================================================
+# VOLUMEN - Persiste los datos de MySQL
+# Si borras el contenedor los datos no se pierden
+# =========================================================
 volumes:
   mysql_data:
